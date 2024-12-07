@@ -1,10 +1,10 @@
 using Domain.Abstractions;
 using Domain.Abstractions.ValueObjects;
+using Domain.Messaging.Abstractions;
+using Domain.Messaging.Abstractions.Extensions;
 using Domain.Persistence.Abstractions;
 using EasyNetQ;
 using Newtonsoft.Json;
-using NotificationService.Infrastructure.Messaging.Public;
-using NotificationService.Infrastructure.Messaging.Public.Extensions;
 
 namespace Domain
 {

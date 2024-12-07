@@ -14,9 +14,7 @@ namespace Domain.Abstractions
 
         public AggregateType AggregateType { get; private init; }
 
-        public AggregateRoot()
-        {
-        }
+        public AggregateRoot() { }
 
         protected AggregateRoot(TId baseAggregateId, AggregateType aggregateType)
         {

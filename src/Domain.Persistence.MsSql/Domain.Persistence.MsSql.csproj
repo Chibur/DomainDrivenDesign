@@ -6,6 +6,14 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="Domain.Persistence.DependencyInjection" />
+	</ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.1" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Domain.Persistence.Abstractions\Domain.Persistence.Abstractions.csproj" />
   </ItemGroup>

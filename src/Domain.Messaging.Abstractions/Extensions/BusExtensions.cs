@@ -1,11 +1,10 @@
 using System.Globalization;
 using System.Text;
-using Domain.Messaging.Abstractions;
 using EasyNetQ;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 
-namespace Domain.Messaging.RabbitMq.Extensions
+namespace Domain.Messaging.Abstractions.Extensions
 {
     public static class BusExtensions
     {
@@ -56,7 +55,7 @@ namespace Domain.Messaging.RabbitMq.Extensions
         public static async Task Publish(this IBus bus, string message, string exchangeName, string routingKey, CancellationToken cancellationToken)
         {
             var wrappedMessage = new Message<string>(message);
-            await bus.Advanced.PublishAsync(exchangeName, routingKey, null, null, wrappedMessage, cancellationToken);
+            await bus.Advanced.PublishAsync(exchangeName, routingKey, true, null, wrappedMessage, cancellationToken);
         }
     }
 }
