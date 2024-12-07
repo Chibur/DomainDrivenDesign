@@ -1,7 +1,7 @@
+using Domain.Persistence.Abstractions;
 using Microsoft.Data.SqlClient;
-using NotificationService.Infrastructure.SqlPersistance.Public;
 
-namespace NotificationService.Infrastructure.SqlPersistance
+namespace Domain.Persistence.MsSql
 {
     internal class AggregateUnitOfWork : IAggregateUnitOfWork
     {

@@ -1,6 +1,6 @@
 ﻿using DbUp.Reboot.Builder;
 
-namespace NotificationService.Infrastructure.SqlDbUp.Extensions
+namespace Domain.Persistence.MsSql.DbUp.Extensions
 {
     public static class DbUpExtensions
     {

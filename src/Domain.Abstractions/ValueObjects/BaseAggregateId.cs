@@ -1,4 +1,4 @@
-namespace NotificationService.Infrastructure.Domain.Public.ValueObjects
+namespace Domain.Abstractions.ValueObjects
 {
     public abstract record BaseAggregateId
     {

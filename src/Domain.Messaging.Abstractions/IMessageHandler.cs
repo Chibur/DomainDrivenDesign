@@ -1,4 +1,4 @@
-﻿namespace NotificationService.Infrastructure.Messaging.Public
+﻿namespace Domain.Messaging.Abstractions
 {
     public interface IMessageHandler<TMessage>
     {

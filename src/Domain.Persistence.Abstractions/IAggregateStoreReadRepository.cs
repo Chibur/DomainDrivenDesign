@@ -1,4 +1,4 @@
-using NotificationService.Infrastructure.SqlPersistance.Public;
+using Domain.Persistence.Abstractions;
 
 public interface IAggregateStoreReadRepository
 {

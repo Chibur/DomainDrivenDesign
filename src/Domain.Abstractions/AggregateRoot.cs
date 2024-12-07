@@ -1,7 +1,7 @@
+using Domain.Abstractions.ValueObjects;
 using Newtonsoft.Json;
-using NotificationService.Infrastructure.Domain.Public.ValueObjects;
 
-namespace NotificationService.Infrastructure.Domain.Public
+namespace Domain.Abstractions
 {
     public abstract class AggregateRoot<TId> : IAggregateRoot<TId>
     {

@@ -1,5 +1,5 @@
+using Domain.Persistence.Abstractions;
 using Microsoft.Data.SqlClient;
-using NotificationService.Infrastructure.SqlPersistance.Public;
 
 public class AggregateStoreReadRepository(string connectionString) : IAggregateStoreReadRepository
 {

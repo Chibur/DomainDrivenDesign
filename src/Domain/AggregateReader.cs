@@ -1,10 +1,10 @@
 using System.Reflection;
+using Domain.Abstractions;
+using Domain.Abstractions.ValueObjects;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using NotificationService.Infrastructure.Domain.Public;
-using NotificationService.Infrastructure.Domain.Public.ValueObjects;
 
-namespace NotificationService.Infrastructure.Domain
+namespace Domain
 {
     internal class AggregateReader<TAggregate, TAggregateId>(IAggregateStoreReadRepository aggregateStoreReadRepository) : IAggregateReader<TAggregate, TAggregateId>
         where TAggregateId : BaseAggregateId

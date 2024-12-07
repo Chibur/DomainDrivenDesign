@@ -6,4 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Domain.Abstractions\Domain.Abstractions.csproj" />
+    <ProjectReference Include="..\Domain.Messaging.Abstractions\Domain.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="..\Domain.Persistence.Abstractions\Domain.Persistence.Abstractions.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Domain.Persistence.MsSql\Domain.Persistence.MsSql.csproj" />
+  </ItemGroup>
+
 </Project>

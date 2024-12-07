@@ -1,6 +1,6 @@
-using NotificationService.Infrastructure.Domain.Public.ValueObjects;
+using Domain.Abstractions.ValueObjects;
 
-namespace NotificationService.Infrastructure.Domain.Public
+namespace Domain.Abstractions
 {
     public interface IAggregateDispatcher
     {

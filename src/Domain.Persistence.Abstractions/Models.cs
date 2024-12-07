@@ -1,4 +1,4 @@
-namespace NotificationService.Infrastructure.SqlPersistance.Public
+namespace Domain.Persistence.Abstractions
 {
     public record AggregateStoreEntry(Guid AggregateId, string AggregateType, string AggregateState, DateTimeOffset LastModified, int LastDomainEventSequence);
 

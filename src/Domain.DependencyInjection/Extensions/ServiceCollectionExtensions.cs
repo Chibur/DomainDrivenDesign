@@ -1,9 +1,10 @@
+using Domain.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NotificationService.Infrastructure.Messaging.Public.Extensions;
 using NotificationService.Infrastructure.SqlPersistance.Public.Extensions;
 
-namespace NotificationService.Infrastructure.Domain.Public.Extensions
+namespace Domain.DependencyInjection.Extensions
 {
     public static class ServiceCollectionExtensions
     {

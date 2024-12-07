@@ -2,7 +2,7 @@ using EasyNetQ;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace NotificationService.Infrastructure.Messaging.Public.Extensions
+namespace Domain.Messaging.DependencyInjection.Extensions
 {
     public static class ServiceCollectionExtensions
     {

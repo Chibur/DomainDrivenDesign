@@ -1,10 +1,11 @@
 using System.Globalization;
 using System.Text;
+using Domain.Messaging.Abstractions;
 using EasyNetQ;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 
-namespace NotificationService.Infrastructure.Messaging.Public.Extensions
+namespace Domain.Messaging.RabbitMq.Extensions
 {
     public static class BusExtensions
     {

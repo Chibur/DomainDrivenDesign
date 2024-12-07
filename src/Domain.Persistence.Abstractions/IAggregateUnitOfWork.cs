@@ -1,4 +1,4 @@
-namespace NotificationService.Infrastructure.SqlPersistance.Public
+namespace Domain.Persistence.Abstractions
 {
     public interface IAggregateUnitOfWork : IDisposable
     {

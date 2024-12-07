@@ -1,12 +1,12 @@
+using Domain.Abstractions;
+using Domain.Abstractions.ValueObjects;
+using Domain.Persistence.Abstractions;
 using EasyNetQ;
 using Newtonsoft.Json;
-using NotificationService.Infrastructure.Domain.Public;
-using NotificationService.Infrastructure.Domain.Public.ValueObjects;
 using NotificationService.Infrastructure.Messaging.Public;
 using NotificationService.Infrastructure.Messaging.Public.Extensions;
-using NotificationService.Infrastructure.SqlPersistance.Public;
 
-namespace NotificationService.Infrastructure.Domain
+namespace Domain
 {
     internal class AggregateDispatcher(IAggregateUnitOfWork aggregateUnitOfWork, IBus bus) : IAggregateDispatcher
     {

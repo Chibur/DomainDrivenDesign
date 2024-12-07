@@ -1,4 +1,4 @@
-namespace NotificationService.Infrastructure.Domain.Public
+namespace Domain.Abstractions
 {
     public interface IAggregateReader<TAggregate, TAggregateId>
     {
