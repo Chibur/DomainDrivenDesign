@@ -1,9 +1,8 @@
 using Domain.Abstractions.ValueObjects;
 
-namespace Domain.Abstractions
+namespace Domain.Abstractions;
+
+public interface IAggregateDispatcher
 {
-    public interface IAggregateDispatcher
-    {
-        Task Dispatch(IAggregateRoot<BaseAggregateId> aggregate);
-    }
+    Task Dispatch(IAggregateRoot<BaseAggregateId> aggregate);
 }

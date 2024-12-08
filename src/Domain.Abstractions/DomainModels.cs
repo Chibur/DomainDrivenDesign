@@ -1,8 +1,7 @@
-﻿using Domain.Abstractions.ValueObjects;
+using Domain.Abstractions.ValueObjects;
 
-namespace Domain.Abstractions
-{
-    public record EventWithMetadata(IDomainEvent DomainEvent, EventMetadata EventMetadata) { }
+namespace Domain.Abstractions;
 
-    public record EventMetadata(Sequence Sequence, EventDate EventDate) { }
-}
+public record EventWithMetadata(IDomainEvent DomainEvent, EventMetadata EventMetadata) { }
+
+public record EventMetadata(Sequence Sequence, EventDate EventDate) { }

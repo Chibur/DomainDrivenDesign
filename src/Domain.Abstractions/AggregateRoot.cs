@@ -1,37 +1,36 @@
 using Domain.Abstractions.ValueObjects;
 using Newtonsoft.Json;
 
-namespace Domain.Abstractions
+namespace Domain.Abstractions;
+
+public abstract class AggregateRoot<TId> : IAggregateRoot<TId>
 {
-    public abstract class AggregateRoot<TId> : IAggregateRoot<TId>
+    [JsonIgnore]
+    public ICollection<EventWithMetadata> UncommittedEvents { get; private set; } = [];
+
+    public Sequence LatestSequence { get; private set; }
+
+    public TId AggregateId { get; private init; }
+
+    public AggregateType AggregateType { get; private init; }
+
+    public AggregateRoot() { }
+
+    protected AggregateRoot(TId baseAggregateId, AggregateType aggregateType)
     {
-        [JsonIgnore]
-        public ICollection<EventWithMetadata> UncommittedEvents { get; private set; } = [];
+        AggregateId = baseAggregateId;
+        AggregateType = aggregateType;
+    }
 
-        public Sequence LatestSequence { get; private set; }
-
-        public TId AggregateId { get; private init; }
-
-        public AggregateType AggregateType { get; private init; }
-
-        public AggregateRoot() { }
-
-        protected AggregateRoot(TId baseAggregateId, AggregateType aggregateType)
+    public void AddEvent(params IDomainEvent[] domainEvents)
+    {
+        var eventDate = DateTimeOffset.Now;
+        foreach (var domainEvent in domainEvents)
         {
-            AggregateId = baseAggregateId;
-            AggregateType = aggregateType;
-        }
-
-        public void AddEvent(params IDomainEvent[] domainEvents)
-        {
-            var eventDate = DateTimeOffset.Now;
-            foreach (var domainEvent in domainEvents)
-            {
-                LatestSequence = LatestSequence == null ? 0 : ++LatestSequence;
-                var eventMetadata = new EventMetadata(LatestSequence, eventDate);
-                var eventWithMetadata = new EventWithMetadata(domainEvent, eventMetadata);
-                UncommittedEvents.Add(eventWithMetadata);
-            }
+            LatestSequence = LatestSequence == null ? 0 : ++LatestSequence;
+            var eventMetadata = new EventMetadata(LatestSequence, eventDate);
+            var eventWithMetadata = new EventWithMetadata(domainEvent, eventMetadata);
+            UncommittedEvents.Add(eventWithMetadata);
         }
     }
 }

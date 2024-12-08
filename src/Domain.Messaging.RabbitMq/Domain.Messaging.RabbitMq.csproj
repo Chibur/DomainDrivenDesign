@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="EasyNetQ" Version="8.0.0-beta98" />
+    <PackageReference Include="RabbitMq.Client" Version="7.0.0" />
   </ItemGroup>
 
   <ItemGroup>

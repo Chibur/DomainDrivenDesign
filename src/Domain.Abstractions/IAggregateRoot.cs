@@ -1,17 +1,16 @@
-﻿using Domain.Abstractions.ValueObjects;
+using Domain.Abstractions.ValueObjects;
 
-namespace Domain.Abstractions
+namespace Domain.Abstractions;
+
+public interface IAggregateRoot<out TId>
 {
-    public interface IAggregateRoot<out TId>
-    {
-        ICollection<EventWithMetadata> UncommittedEvents { get; }
+    ICollection<EventWithMetadata> UncommittedEvents { get; }
 
-        Sequence LatestSequence { get; }
+    Sequence LatestSequence { get; }
 
-        TId AggregateId { get; }
+    TId AggregateId { get; }
 
-        AggregateType AggregateType { get; }
+    AggregateType AggregateType { get; }
 
-        void AddEvent(params IDomainEvent[] domainEvents);
-    }
+    void AddEvent(params IDomainEvent[] domainEvents);
 }

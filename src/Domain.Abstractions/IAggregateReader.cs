@@ -1,7 +1,6 @@
-namespace Domain.Abstractions
+namespace Domain.Abstractions;
+
+public interface IAggregateReader<TAggregate, TAggregateId>
 {
-    public interface IAggregateReader<TAggregate, TAggregateId>
-    {
-        Task<TAggregate?> Select(TAggregateId aggregateId);
-    }
+    Task<TAggregate?> Select(TAggregateId aggregateId);
 }

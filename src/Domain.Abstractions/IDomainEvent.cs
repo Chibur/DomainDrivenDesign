@@ -1,9 +1,8 @@
-﻿using Domain.Abstractions.ValueObjects;
+using Domain.Abstractions.ValueObjects;
 
-namespace Domain.Abstractions
+namespace Domain.Abstractions;
+
+public interface IDomainEvent
 {
-    public interface IDomainEvent
-    {
-        public EventType Type { get; }
-    }
+    public EventType Type { get; }
 }
