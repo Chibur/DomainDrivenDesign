@@ -7,24 +7,19 @@ using RabbitMQ.Client.Events;
 
 namespace Domain.Messaging.RabbitMq;
 
-public class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDisposable
+public class EventSubscriber(IChannel channel, IServiceProvider serviceProvider, IRabbitMqConfiguration rabbitMqConfiguration) : IEventSubscriber, IAsyncDisposable
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly IChannel _channel;
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
+    private readonly IChannel _channel = channel;
+    private readonly IRabbitMqConfiguration _rabbitMqConfiguration = rabbitMqConfiguration;
 
-    public DomainEventSubscriber(IChannel channel, IServiceProvider serviceProvider)
+    public async Task Subscribe<TEvent>(string aggregateType, string eventType, CancellationToken cancellationToken)
     {
-        _serviceProvider = serviceProvider;
-        _channel = channel;
-    }
-
-    public async Task Subscribe<TEvent>(string serviceName, string aggregateType, string eventType)
-    {
-        var exchangeAndQueueName = $"{serviceName}.{aggregateType}";
+        var exchangeAndQueueName = $"{_rabbitMqConfiguration.BoundedContext}.{aggregateType}";
         var routingKey = eventType;
-        await _channel.ExchangeDeclareAsync(exchangeAndQueueName, ExchangeType.Direct, durable: true);
-        await _channel.QueueDeclareAsync(exchangeAndQueueName, durable: true, exclusive: false, autoDelete: false);
-        await _channel.QueueBindAsync(exchangeAndQueueName, exchangeAndQueueName, routingKey);
+        await _channel.ExchangeDeclareAsync(exchangeAndQueueName, ExchangeType.Direct, durable: true, cancellationToken: cancellationToken);
+        await _channel.QueueDeclareAsync(exchangeAndQueueName, durable: true, exclusive: false, autoDelete: false, cancellationToken: cancellationToken);
+        await _channel.QueueBindAsync(exchangeAndQueueName, exchangeAndQueueName, routingKey, cancellationToken: cancellationToken);
 
         var consumer = new AsyncEventingBasicConsumer(_channel);
         consumer.ReceivedAsync += async (model, ea) =>
@@ -48,7 +43,7 @@ public class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDisposable
             }
         };
 
-        await _channel.BasicConsumeAsync(queue: exchangeAndQueueName, autoAck: false, consumer);
+        await _channel.BasicConsumeAsync(queue: exchangeAndQueueName, autoAck: false, consumer, cancellationToken: cancellationToken);
     }
 
     public async ValueTask DisposeAsync()

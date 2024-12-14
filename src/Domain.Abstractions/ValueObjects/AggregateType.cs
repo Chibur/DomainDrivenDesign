@@ -1,23 +1,22 @@
-namespace Domain.Abstractions.ValueObjects
+namespace Domain.Abstractions.ValueObjects;
+
+public record AggregateType
 {
-    public record AggregateType
+    public string Value { get; }
+
+    public AggregateType(string value)
     {
-        public string Value { get; }
-
-        public AggregateType(string value)
+        if (string.IsNullOrWhiteSpace(value))
         {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("Content cannot be empty.");
-            }
-
-            Value = value;
+            throw new ArgumentException("AggregateType cannot be empty.");
         }
 
-        public override string ToString() => Value;
-
-        public static implicit operator AggregateType(string value) => new(value);
-
-        public static implicit operator string(AggregateType aggregateType) => aggregateType.Value;
+        Value = value;
     }
+
+    public override string ToString() => Value;
+
+    public static implicit operator AggregateType(string value) => new(value);
+
+    public static implicit operator string(AggregateType aggregateType) => aggregateType.Value;
 }

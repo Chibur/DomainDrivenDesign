@@ -6,9 +6,11 @@ public class RabbitMqChannelFactory : IAsyncDisposable, IRabbitMqChannelFactory
 {
     private readonly IConnection _connection;
 
-    public RabbitMqChannelFactory(string uri)
+    public RabbitMqChannelFactory(IRabbitMqConfiguration rabbitMqConfiguration)
     {
-        var factory = new ConnectionFactory { Uri = new Uri(uri) };
+        ArgumentException.ThrowIfNullOrWhiteSpace(rabbitMqConfiguration.Uri);
+
+        var factory = new ConnectionFactory { Uri = new Uri(rabbitMqConfiguration.Uri) };
 
         _connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
     }

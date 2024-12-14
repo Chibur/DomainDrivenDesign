@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+     <InternalsVisibleTo Include="Domain.Messaging.DependencyInjection"/>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="RabbitMq.Client" Version="7.0.0" />
   </ItemGroup>
 
