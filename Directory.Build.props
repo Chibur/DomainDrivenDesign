@@ -1,6 +1,9 @@
 
 <Project>
   <PropertyGroup>
-    <Version>0.1.0-apha</Version>
+    <Version>0.1.0-dev</Version>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <IncludeSource>true</IncludeSource>
   </PropertyGroup>
 </Project>
