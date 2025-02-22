@@ -7,7 +7,7 @@ using RabbitMQ.Client.Events;
 
 namespace Domain.Messaging.RabbitMq;
 
-public class EventSubscriber(IChannel channel, IServiceProvider serviceProvider, IRabbitMqConfiguration rabbitMqConfiguration) : IEventSubscriber, IAsyncDisposable
+public class DomainEventSubscriber(IChannel channel, IServiceProvider serviceProvider, IRabbitMqConfiguration rabbitMqConfiguration) : IDomainEventSubscriber, IAsyncDisposable
 {
     private readonly IServiceProvider _serviceProvider = serviceProvider;
     private readonly IChannel _channel = channel;

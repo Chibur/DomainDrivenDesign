@@ -6,10 +6,10 @@ using Newtonsoft.Json;
 
 namespace Domain;
 
-internal class AggregateDispatcher(IAggregateUnitOfWork aggregateUnitOfWork, IEventPublisher domainEventPublisher) : IAggregateDispatcher
+internal class AggregateDispatcher(IAggregateUnitOfWork aggregateUnitOfWork, IDomainEventPublisher domainEventPublisher) : IAggregateDispatcher
 {
     private readonly IAggregateUnitOfWork _aggregateUnitOfWork = aggregateUnitOfWork;
-    private readonly IEventPublisher _domainEventPublisher = domainEventPublisher;
+    private readonly IDomainEventPublisher _domainEventPublisher = domainEventPublisher;
 
     public async Task Dispatch(IAggregateRoot<BaseAggregateId> aggregate)
     {

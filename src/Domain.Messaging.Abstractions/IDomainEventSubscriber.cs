@@ -1,6 +1,6 @@
 namespace Domain.Messaging.Abstractions;
 
-public interface IEventSubscriber
+public interface IDomainEventSubscriber
 {
     Task Subscribe<TEvent>(string aggregateType, string eventType, CancellationToken cancellationToken);
 }

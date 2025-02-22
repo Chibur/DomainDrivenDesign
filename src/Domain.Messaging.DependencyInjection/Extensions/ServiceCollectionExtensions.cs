@@ -20,19 +20,19 @@ public static class ServiceCollectionExtensions
                 return options.Value ?? throw new InvalidOperationException("Unable to load Domain RabbitMq configuration");
             })
             .AddSingleton<IRabbitMqChannelFactory, RabbitMqChannelFactory>()
-            .AddSingleton<IEventSubscriber>(static serviceProvider =>
+            .AddSingleton<IDomainEventSubscriber>(static serviceProvider =>
             {
                 var channelFactory = serviceProvider.GetRequiredService<IRabbitMqChannelFactory>();
                 var rabbitMqConfiguration = serviceProvider.GetRequiredService<IRabbitMqConfiguration>();
                 var channel = channelFactory.CreateChannel();
-                return new EventSubscriber(channel, serviceProvider, rabbitMqConfiguration);
+                return new DomainEventSubscriber(channel, serviceProvider, rabbitMqConfiguration);
             })
-            .AddSingleton<IEventPublisher>(static serviceProvider =>
+            .AddSingleton<IDomainEventPublisher>(static serviceProvider =>
             {
                 var channelFactory = serviceProvider.GetRequiredService<IRabbitMqChannelFactory>();
                 var rabbitMqConfiguration = serviceProvider.GetRequiredService<IRabbitMqConfiguration>();
                 var channel = channelFactory.CreateChannel();
-                return new EventPublisher(channel, rabbitMqConfiguration);
+                return new DomainEventPublisher(channel, rabbitMqConfiguration);
             });
     }
 }

@@ -5,7 +5,7 @@ using RabbitMQ.Client;
 
 namespace Domain.Messaging.RabbitMq;
 
-internal class EventPublisher(IChannel channel, IRabbitMqConfiguration rabbitMqConfiguration) : IEventPublisher, IAsyncDisposable
+internal class DomainEventPublisher(IChannel channel, IRabbitMqConfiguration rabbitMqConfiguration) : IDomainEventPublisher, IAsyncDisposable
 {
     private readonly IChannel _channel = channel;
     private readonly IRabbitMqConfiguration _rabbitMqConfiguration = rabbitMqConfiguration;

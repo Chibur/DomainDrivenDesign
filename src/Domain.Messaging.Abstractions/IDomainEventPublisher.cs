@@ -1,6 +1,6 @@
 namespace Domain.Messaging.Abstractions;
 
-public interface IEventPublisher
+public interface IDomainEventPublisher
 {
     Task Publish<TEvent>(string aggregateType, string eventType, Envelope<TEvent> message, CancellationToken cancellationToken);
 }
