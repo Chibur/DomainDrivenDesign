@@ -1,9 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <PackageId>DomainDrivenDesign.Domain.Persistence.Abstractions</PackageId>
+    <Authors>Chibur</Authors>
+    <Description>Abtractions Domain rely on to read and persist aggregate</Description>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Chibur/DomainDrivenDesign</RepositoryUrl>
   </PropertyGroup>
 
 </Project>

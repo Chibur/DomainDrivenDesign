@@ -4,6 +4,13 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <PackageId>DomainDrivenDesign.Domain.Messaging.DependencyInjection</PackageId>
+    <Authors>Chibur</Authors>
+    <Description>Register and reference abstactions and implementations for domain event handling and publishing</Description>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Chibur/DomainDrivenDesign</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>

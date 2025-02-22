@@ -4,6 +4,13 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <PackageId>DomainDrivenDesign.Domain.Abstractions</PackageId>
+    <Authors>Chibur</Authors>
+    <Description>Abstractions needed for aggregae and domain event publishing</Description>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Chibur/DomainDrivenDesign</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>

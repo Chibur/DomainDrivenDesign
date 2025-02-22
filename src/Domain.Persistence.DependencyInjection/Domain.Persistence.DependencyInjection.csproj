@@ -1,9 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <PackageId>DomainDrivenDesign.Domain.Persistence.DependencyInjection</PackageId>
+    <Authors>Chibur</Authors>
+    <Description>Register and reference needed impementations for aggregate persistence</Description>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Chibur/DomainDrivenDesign</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>

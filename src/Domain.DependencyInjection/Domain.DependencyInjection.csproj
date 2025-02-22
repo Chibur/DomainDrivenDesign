@@ -5,6 +5,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>Domain.DependencyInjection</AssemblyName>
+
+    <PackageId>DomainDrivenDesign.Domain.DependecyInjection</PackageId>
+    <Authors>Chibur</Authors>
+    <Description>Register and reference needed implementations for Domain</Description>
+
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Chibur/DomainDrivenDesign</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>
