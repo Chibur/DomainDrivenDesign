@@ -10,10 +10,10 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddRabbitMQ(this IServiceCollection services, IConfiguration configuration)
     {
-        var rabbitMqUri = configuration.GetSection("Domain:RabbitMQ:Uri").Value ?? throw new InvalidOperationException("RabbitMQ:ConnectionString not found");
+        var rabbitMqUri = configuration.GetSection("RabbitMq:Uri").Value ?? throw new InvalidOperationException("RabbitMq:Uri not found");
 
         return services
-            .Configure<RabbitMqConfiguration>(configuration.GetSection("Domain:RabbitMq"))
+            .Configure<RabbitMqConfiguration>(configuration.GetSection("RabbitMq"))
             .AddSingleton<IRabbitMqConfiguration>(static serviceProvider =>
             {
                 var options = serviceProvider.GetRequiredService<IOptions<RabbitMqConfiguration>>();
