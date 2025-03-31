@@ -13,10 +13,10 @@ public class DomainEventSubscriber(IChannel channel, IServiceProvider servicePro
     private readonly IChannel _channel = channel;
     private readonly IRabbitMqConfiguration _rabbitMqConfiguration = rabbitMqConfiguration;
 
-    public async Task Subscribe<TEvent>(string aggregateType, string eventType, CancellationToken cancellationToken)
+    public async Task Subscribe<TEvent>(string aggregateType, CancellationToken cancellationToken)
     {
         var exchangeAndQueueName = $"{_rabbitMqConfiguration.BoundedContext}.{aggregateType}";
-        var routingKey = eventType;
+        var routingKey = typeof(TEvent).Name;
         await _channel.ExchangeDeclareAsync(exchangeAndQueueName, ExchangeType.Direct, durable: true, cancellationToken: cancellationToken);
         await _channel.QueueDeclareAsync(exchangeAndQueueName, durable: true, exclusive: false, autoDelete: false, cancellationToken: cancellationToken);
         await _channel.QueueBindAsync(exchangeAndQueueName, exchangeAndQueueName, routingKey, cancellationToken: cancellationToken);
