@@ -18,6 +18,7 @@
 	</ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
     <ProjectReference Include="..\Domain.Abstractions\Domain.Abstractions.csproj" />
     <ProjectReference Include="..\Domain.Messaging.Abstractions\Domain.Messaging.Abstractions.csproj" />
     <ProjectReference Include="..\Domain.Persistence.Abstractions\Domain.Persistence.Abstractions.csproj" />

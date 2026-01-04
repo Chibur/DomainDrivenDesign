@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Messaging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -14,16 +15,21 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
 {
     private readonly IRabbitMqConnectionProvider _connectionProvider;
     private readonly IRabbitMqConfiguration _configuration;
+    private readonly ILogger<DomainEventPublisher> _logger;
     private readonly SemaphoreSlim _connectSemaphore = new(1, 1);
     private readonly SemaphoreSlim _publishSemaphore = new(1, 1);
     private IChannel? _channel;
     private readonly object _pendingSync = new();
     private PendingPublish? _pending;
 
-    public DomainEventPublisher(IRabbitMqConnectionProvider connectionProvider, IRabbitMqConfiguration configuration)
+    public DomainEventPublisher(
+        IRabbitMqConnectionProvider connectionProvider,
+        IRabbitMqConfiguration configuration,
+        ILogger<DomainEventPublisher> logger)
     {
         _connectionProvider = connectionProvider;
         _configuration = configuration;
+        _logger = logger;
     }
 
     public async Task Connect(CancellationToken cancellationToken)
@@ -43,11 +49,13 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
 
             if (_channel is not null)
             {
+                _logger.LogWarning("Reconnecting publisher channel.");
                 DetachChannelHandlers(_channel);
                 await _channel.DisposeAsync();
                 FailPending(new InvalidOperationException("Publisher channel was reconnected."));
             }
 
+            _logger.LogInformation("Creating publisher channel.");
             var connection = await _connectionProvider.GetConnection(cancellationToken);
             _channel = await connection.CreateChannelAsync(
                 new CreateChannelOptions(
@@ -57,6 +65,7 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
                     consumerDispatchConcurrency: null),
                 cancellationToken);
             AttachChannelHandlers(_channel);
+            _logger.LogInformation("Publisher channel created.");
         }
         finally
         {
@@ -98,6 +107,14 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
         };
 
         var publishSequenceNumber = await _channel.GetNextPublishSequenceNumberAsync(cancellationToken);
+
+        _logger.LogDebug(
+            "Publishing message: exchange={Exchange} routingKey={RoutingKey} publishSequenceNumber={PublishSequenceNumber}.",
+            exchange,
+            eventType,
+            publishSequenceNumber
+        );
+
         properties.Headers ??= new Dictionary<string, object?>();
         properties.Headers[Constants.PublishSequenceNumberHeader] = publishSequenceNumber;
 
@@ -147,6 +164,11 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
 
     private Task OnAck(object? sender, BasicAckEventArgs eventArgs)
     {
+        _logger.LogDebug(
+            "Publisher confirm ack: deliveryTag={DeliveryTag} multiple={Multiple}.",
+            eventArgs.DeliveryTag,
+            eventArgs.Multiple
+        );
         TryCompletePendingFromAck(eventArgs);
 
         return Task.CompletedTask;
@@ -154,6 +176,11 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
 
     private Task OnNack(object? sender, BasicNackEventArgs eventArgs)
     {
+        _logger.LogWarning(
+            "Publisher confirm nack: deliveryTag={DeliveryTag} multiple={Multiple}.",
+            eventArgs.DeliveryTag,
+            eventArgs.Multiple
+        );
         TryFailPendingFromNack(eventArgs);
 
         return Task.CompletedTask;
@@ -161,6 +188,13 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
 
     private Task OnReturn(object? sender, BasicReturnEventArgs eventArgs)
     {
+        _logger.LogWarning(
+            "Publisher message returned: replyCode={ReplyCode} replyText={ReplyText} exchange={Exchange} routingKey={RoutingKey}.",
+            eventArgs.ReplyCode,
+            eventArgs.ReplyText,
+            eventArgs.Exchange,
+            eventArgs.RoutingKey
+        );
         var exception = new InvalidOperationException(
             $"Message returned from broker: replyCode={eventArgs.ReplyCode}, replyText={eventArgs.ReplyText}, exchange={eventArgs.Exchange}, routingKey={eventArgs.RoutingKey}."
         );
@@ -178,6 +212,7 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
     private Task OnCallbackException(object? sender, CallbackExceptionEventArgs eventArgs)
     {
         var exception = eventArgs.Exception ?? new InvalidOperationException("Channel callback exception.");
+        _logger.LogError(exception, "Publisher channel callback exception.");
         FailPending(exception);
         if (sender is IChannel channel)
         {
@@ -189,6 +224,12 @@ internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDispos
 
     private Task OnChannelShutdown(object? sender, ShutdownEventArgs eventArgs)
     {
+        _logger.LogWarning(
+            "Publisher channel shutdown: replyCode={ReplyCode} replyText={ReplyText} initiator={Initiator}.",
+            eventArgs.ReplyCode,
+            eventArgs.ReplyText,
+            eventArgs.Initiator
+        );
         FailPending(new InvalidOperationException($"Channel shutdown: {eventArgs.ReplyCode} {eventArgs.ReplyText}."));
         if (sender is IChannel channel)
         {

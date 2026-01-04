@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Domain.Messaging.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
@@ -18,15 +19,21 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
     private readonly IRabbitMqConnectionProvider _connectionProvider;
     private readonly IServiceProvider _serviceProvider;
     private readonly IRabbitMqConfiguration _configuration;
+    private readonly ILogger<DomainEventSubscriber> _logger;
     private bool _disposed;
     private readonly CancellationTokenSource _disposeCts = new();
     private readonly ConcurrentDictionary<string, ConsumerRegistration> _registrations = new();
 
-    public DomainEventSubscriber(IRabbitMqConnectionProvider connectionProvider, IServiceProvider serviceProvider, IRabbitMqConfiguration configuration)
+    public DomainEventSubscriber(
+        IRabbitMqConnectionProvider connectionProvider,
+        IServiceProvider serviceProvider,
+        IRabbitMqConfiguration configuration,
+        ILogger<DomainEventSubscriber> logger)
     {
         _connectionProvider = connectionProvider;
         _serviceProvider = serviceProvider;
         _configuration = configuration;
+        _logger = logger;
     }
 
     public async Task Subscribe<TEvent>(string aggregateType, string eventType, CancellationToken cancellationToken)
@@ -38,6 +45,14 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
         var queue = $"{exchange}.{eventType}";
 
         var subscriptionKey = queue;
+        _logger.LogInformation(
+            "Subscribing: key={SubscriptionKey} exchange={Exchange} routingKey={RoutingKey} queue={Queue}.",
+            subscriptionKey,
+            exchange,
+            routingKey,
+            queue
+        );
+
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_disposeCts.Token, cancellationToken);
         var registration = new ConsumerRegistration(
             subscriptionKey,
@@ -47,6 +62,7 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
 
         if (!_registrations.TryAdd(subscriptionKey, registration))
         {
+            _logger.LogDebug("Subscription already exists: key={SubscriptionKey}.", subscriptionKey);
             await registration.DisposeAsync();
             return;
         }
@@ -60,6 +76,9 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
         string queue,
         CancellationToken cancellationToken)
     {
+        channel.CallbackExceptionAsync += OnChannelCallbackException;
+        channel.ChannelShutdownAsync += OnChannelShutdown;
+
         await channel.ExchangeDeclareAsync(exchange, ExchangeType.Topic, durable: true, cancellationToken: cancellationToken);
 
         var queueArgs = new Dictionary<string, object?>
@@ -72,6 +91,9 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
         await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: cancellationToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
+        consumer.RegisteredAsync += OnConsumerRegistered;
+        consumer.UnregisteredAsync += OnConsumerUnregistered;
+        consumer.ShutdownAsync += OnConsumerShutdown;
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
             try
@@ -86,8 +108,16 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
 
                 await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: cancellationToken);
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(
+                    ex,
+                    "Message handling failed: exchange={Exchange} routingKey={RoutingKey} deliveryTag={DeliveryTag}.",
+                    exchange,
+                    routingKey,
+                    eventArgs.DeliveryTag
+                );
+
                 try
                 {
                     await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false, cancellationToken: cancellationToken);
@@ -99,7 +129,55 @@ public sealed class DomainEventSubscriber : IDomainEventSubscriber, IAsyncDispos
             }
         };
 
-        return await channel.BasicConsumeAsync(queue: queue, autoAck: false, consumer, cancellationToken: cancellationToken);
+        var consumerTag = await channel.BasicConsumeAsync(queue: queue, autoAck: false, consumer, cancellationToken: cancellationToken);
+        _logger.LogInformation(
+            "Consumer started: tag={ConsumerTag} exchange={Exchange} routingKey={RoutingKey} queue={Queue}.",
+            consumerTag,
+            exchange,
+            routingKey,
+            queue
+        );
+        return consumerTag;
+
+        Task OnChannelCallbackException(object? sender, CallbackExceptionEventArgs eventArgs)
+        {
+            _logger.LogError(eventArgs.Exception, "Subscriber channel callback exception.");
+            return Task.CompletedTask;
+        }
+
+        Task OnChannelShutdown(object? sender, ShutdownEventArgs eventArgs)
+        {
+            _logger.LogWarning(
+                "Subscriber channel shutdown: replyCode={ReplyCode} replyText={ReplyText} initiator={Initiator}.",
+                eventArgs.ReplyCode,
+                eventArgs.ReplyText,
+                eventArgs.Initiator
+            );
+            return Task.CompletedTask;
+        }
+
+        Task OnConsumerRegistered(object? sender, ConsumerEventArgs eventArgs)
+        {
+            _logger.LogInformation("Consumer registered: tags={ConsumerTags}.", string.Join(",", eventArgs.ConsumerTags));
+            return Task.CompletedTask;
+        }
+
+        Task OnConsumerUnregistered(object? sender, ConsumerEventArgs eventArgs)
+        {
+            _logger.LogInformation("Consumer unregistered: tags={ConsumerTags}.", string.Join(",", eventArgs.ConsumerTags));
+            return Task.CompletedTask;
+        }
+
+        Task OnConsumerShutdown(object? sender, ShutdownEventArgs eventArgs)
+        {
+            _logger.LogWarning(
+                "Consumer shutdown: replyCode={ReplyCode} replyText={ReplyText} initiator={Initiator}.",
+                eventArgs.ReplyCode,
+                eventArgs.ReplyText,
+                eventArgs.Initiator
+            );
+            return Task.CompletedTask;
+        }
     }
 
     public async ValueTask DisposeAsync()

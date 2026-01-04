@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 namespace Domain.Messaging.RabbitMq;
 
-internal sealed class RabbitMqConnectionProvider(IRabbitMqConfiguration configuration) : IRabbitMqConnectionProvider, IDisposable
+internal sealed class RabbitMqConnectionProvider(
+    IRabbitMqConfiguration configuration,
+    ILogger<RabbitMqConnectionProvider> logger) : IRabbitMqConnectionProvider, IDisposable
 {
     private readonly SemaphoreSlim _sync = new(1, 1);
     private IConnection? _connection;
@@ -40,9 +43,11 @@ internal sealed class RabbitMqConnectionProvider(IRabbitMqConfiguration configur
                 _connection.Dispose();
             }
 
+            logger.LogInformation("Creating RabbitMQ connection.");
             var newConnection = await CreateConnection(cancellationToken);
             AttachConnectionHandlers(newConnection);
             _connection = newConnection;
+            logger.LogInformation("RabbitMQ connection created.");
             return newConnection;
         }
         finally
@@ -73,6 +78,11 @@ internal sealed class RabbitMqConnectionProvider(IRabbitMqConfiguration configur
         {
             endpoints.Add(new AmqpTcpEndpoint(node.Host, node.Port));
         }
+
+        logger.LogInformation(
+            "Connecting to RabbitMQ endpoints: {Endpoints}.",
+            string.Join(",", endpoints)
+        );
 
         return await factory.CreateConnectionAsync(endpoints, cancellationToken);
     }
@@ -105,46 +115,68 @@ internal sealed class RabbitMqConnectionProvider(IRabbitMqConfiguration configur
 
     private Task OnConnectionShutdown(object? sender, ShutdownEventArgs eventArgs)
     {
+        logger.LogWarning(
+            "RabbitMQ connection shutdown: replyCode={ReplyCode} replyText={ReplyText} initiator={Initiator}.",
+            eventArgs.ReplyCode,
+            eventArgs.ReplyText,
+            eventArgs.Initiator
+        );
         return Task.CompletedTask;
     }
 
     private Task OnCallbackException(object? sender, CallbackExceptionEventArgs eventArgs)
     {
+        logger.LogError(eventArgs.Exception, "RabbitMQ connection callback exception.");
         return Task.CompletedTask;
     }
 
     private Task OnConnectionBlocked(object? sender, ConnectionBlockedEventArgs eventArgs)
     {
+        logger.LogWarning("RabbitMQ connection blocked: {Reason}.", eventArgs.Reason);
         return Task.CompletedTask;
     }
 
     private Task OnConnectionUnblocked(object? sender, AsyncEventArgs eventArgs)
     {
+        logger.LogInformation("RabbitMQ connection unblocked.");
         return Task.CompletedTask;
     }
 
     private Task OnRecoverySucceeded(object? sender, AsyncEventArgs eventArgs)
     {
+        logger.LogInformation("RabbitMQ connection recovery succeeded.");
         return Task.CompletedTask;
     }
 
     private Task OnConnectionRecoveryError(object? sender, ConnectionRecoveryErrorEventArgs eventArgs)
     {
+        logger.LogError(eventArgs.Exception, "RabbitMQ connection recovery error.");
         return Task.CompletedTask;
     }
 
     private Task OnConsumerTagChangeAfterRecovery(object? sender, ConsumerTagChangedAfterRecoveryEventArgs eventArgs)
     {
+        logger.LogInformation(
+            "RabbitMQ consumer tag changed after recovery: oldTag={OldTag} newTag={NewTag}.",
+            eventArgs.TagBefore,
+            eventArgs.TagAfter
+        );
         return Task.CompletedTask;
     }
 
     private Task OnQueueNameChangedAfterRecovery(object? sender, QueueNameChangedAfterRecoveryEventArgs eventArgs)
     {
+        logger.LogInformation(
+            "RabbitMQ queue name changed after recovery: oldName={OldName} newName={NewName}.",
+            eventArgs.NameBefore,
+            eventArgs.NameAfter
+        );
         return Task.CompletedTask;
     }
 
     private Task OnRecoveringConsumer(object? sender, RecoveringConsumerEventArgs eventArgs)
     {
+        logger.LogInformation("RabbitMQ recovering consumer: tag={Tag}.", eventArgs.ConsumerTag);
         return Task.CompletedTask;
     }
 

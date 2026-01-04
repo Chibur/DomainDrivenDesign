@@ -3,6 +3,7 @@ using Domain.Messaging.DependencyInjection.HostedServices;
 using Domain.Messaging.RabbitMq;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Domain.Messaging.DependencyInjection.Extensions;
@@ -29,7 +30,8 @@ public static class ServiceCollectionExtensions
             {
                 var connectionProvider = sp.GetRequiredService<IRabbitMqConnectionProvider>();
                 var config = sp.GetRequiredService<IRabbitMqConfiguration>();
-                return new DomainEventSubscriber(connectionProvider, sp, config);
+                var logger = sp.GetRequiredService<ILogger<DomainEventSubscriber>>();
+                return new DomainEventSubscriber(connectionProvider, sp, config, logger);
             })
             .AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>())
             .AddHostedService<DomainEventPublisherInitializer>();
