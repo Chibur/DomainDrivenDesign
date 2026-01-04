@@ -5,7 +5,7 @@ CREATE TABLE [dbo].[AggregateStore] (
     [AggregateType] NVARCHAR(255) NOT NULL,
     [AggregateState] NVARCHAR(MAX) NOT NULL,
     [LastModified] DATETIMEOFFSET  NOT NULL,
-    [LastDomainEventSequence] INT NOT NULL,
+    [LastDomainEventSequence] INT,
 
     CONSTRAINT [UC_AggregateStore_Id] PRIMARY KEY ([Id]),
     CONSTRAINT [UC_AggregateStore_AggregateId_AggregateType] UNIQUE ([AggregateId], [AggregateType])
