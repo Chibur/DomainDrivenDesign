@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
             })
             .AddSingleton<IRabbitMqConnectionProvider, RabbitMqConnectionProvider>()
             .AddSingleton<DomainEventPublisher>()
+            .AddSingleton<IDomainEventPublisher, DomainEventPublisher>()
             .AddSingleton<IDomainEventSubscriber>(sp =>
             {
                 var connectionProvider = sp.GetRequiredService<IRabbitMqConnectionProvider>();

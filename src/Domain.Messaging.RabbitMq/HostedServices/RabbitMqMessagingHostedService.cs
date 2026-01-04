@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Domain.Messaging.RabbitMq.HostedServices;
 
 internal sealed class RabbitMqMessagingHostedService(
-    IDomainEventPublisher publisher,
+    DomainEventPublisher publisher,
     IDomainEventSubscriptionManager subscriptionManager,
     ILogger<RabbitMqMessagingHostedService> logger)
     : IHostedService
