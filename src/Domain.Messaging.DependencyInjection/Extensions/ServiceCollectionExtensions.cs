@@ -1,28 +1,21 @@
 using Domain.Messaging.Abstractions;
-using Domain.Messaging.DependencyInjection.HostedServices;
 using Domain.Messaging.RabbitMq;
+using Domain.Messaging.RabbitMq.HostedServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Domain.Messaging.DependencyInjection.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddRabbitMQ(this IServiceCollection services, IConfiguration configuration)
-    {
-        return services
-            .Configure<RabbitMqConfiguration>(configuration.GetSection("RabbitMq"))
+    public static IServiceCollection AddRabbitMq(this IServiceCollection services, IConfiguration configuration) =>
+        services
             .AddSingleton<IRabbitMqConfiguration>(sp =>
             {
-                var options = sp.GetRequiredService<IOptions<RabbitMqConfiguration>>().Value;
-                if (options is null)
-                {
-                    throw new InvalidOperationException("Unable to load Domain RabbitMq configuration.");
-                }
-
-                return options;
+                var configSection = configuration.GetSection("RabbitMq");
+                var options = configSection.Get<RabbitMqConfiguration>();
+                return options ?? throw new InvalidOperationException("Unable to load Domain RabbitMq configuration.");
             })
             .AddSingleton<IRabbitMqConnectionProvider, RabbitMqConnectionProvider>()
             .AddSingleton<DomainEventPublisher>()
@@ -33,7 +26,5 @@ public static class ServiceCollectionExtensions
                 var logger = sp.GetRequiredService<ILogger<DomainEventSubscriber>>();
                 return new DomainEventSubscriber(connectionProvider, sp, config, logger);
             })
-            .AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>())
-            .AddHostedService<DomainEventPublisherInitializer>();
-    }
+            .AddHostedService<RabbitMqMessagingHostedService>();
 }

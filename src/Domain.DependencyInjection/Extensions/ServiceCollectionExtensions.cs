@@ -11,7 +11,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddDomain(this IServiceCollection services, IConfiguration configuration) =>
         services
             .AddSqlPersistence(configuration)
-            .AddRabbitMQ(configuration)
+            .AddRabbitMq(configuration)
             .AddTransient<IAggregateDispatcher, AggregateDispatcher>()
             .AddTransient(typeof(IAggregateReader<,>), typeof(AggregateReader<,>));
 }
