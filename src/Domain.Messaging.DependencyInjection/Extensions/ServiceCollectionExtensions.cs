@@ -1,4 +1,5 @@
 using Domain.Messaging.Abstractions;
+using Domain.Messaging.DependencyInjection.HostedServices;
 using Domain.Messaging.RabbitMq;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,29 +11,27 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddRabbitMQ(this IServiceCollection services, IConfiguration configuration)
     {
-        var rabbitMqUri = configuration.GetSection("RabbitMq:Uri").Value ?? throw new InvalidOperationException("RabbitMq:Uri not found");
-
         return services
             .Configure<RabbitMqConfiguration>(configuration.GetSection("RabbitMq"))
-            .AddSingleton<IRabbitMqConfiguration>(static serviceProvider =>
+            .AddSingleton<IRabbitMqConfiguration>(sp =>
             {
-                var options = serviceProvider.GetRequiredService<IOptions<RabbitMqConfiguration>>();
-                return options.Value ?? throw new InvalidOperationException("Unable to load Domain RabbitMq configuration");
+                var options = sp.GetRequiredService<IOptions<RabbitMqConfiguration>>().Value;
+                if (options is null)
+                {
+                    throw new InvalidOperationException("Unable to load Domain RabbitMq configuration.");
+                }
+
+                return options;
             })
-            .AddSingleton<IRabbitMqChannelFactory, RabbitMqChannelFactory>()
-            .AddSingleton<IDomainEventSubscriber>(static serviceProvider =>
+            .AddSingleton<IRabbitMqConnectionProvider, RabbitMqConnectionProvider>()
+            .AddSingleton<DomainEventPublisher>()
+            .AddSingleton<IDomainEventSubscriber>(sp =>
             {
-                var channelFactory = serviceProvider.GetRequiredService<IRabbitMqChannelFactory>();
-                var rabbitMqConfiguration = serviceProvider.GetRequiredService<IRabbitMqConfiguration>();
-                var channel = channelFactory.CreateChannel();
-                return new DomainEventSubscriber(channel, serviceProvider, rabbitMqConfiguration);
+                var connectionProvider = sp.GetRequiredService<IRabbitMqConnectionProvider>();
+                var config = sp.GetRequiredService<IRabbitMqConfiguration>();
+                return new DomainEventSubscriber(connectionProvider, sp, config);
             })
-            .AddSingleton<IDomainEventPublisher>(static serviceProvider =>
-            {
-                var channelFactory = serviceProvider.GetRequiredService<IRabbitMqChannelFactory>();
-                var rabbitMqConfiguration = serviceProvider.GetRequiredService<IRabbitMqConfiguration>();
-                var channel = channelFactory.CreateChannel();
-                return new DomainEventPublisher(channel, rabbitMqConfiguration);
-            });
+            .AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>())
+            .AddHostedService<DomainEventPublisherInitializer>();
     }
 }

@@ -1,8 +1,10 @@
 namespace Domain.Messaging.RabbitMq;
 
-internal class RabbitMqConfiguration : IRabbitMqConfiguration
+public sealed record RabbitMqConfiguration : IRabbitMqConfiguration
 {
-    public string? Uri { get; init; }
-
-    public string? BoundedContext { get; init; }
+    public required IReadOnlyList<RabbitMqNode> Nodes { get; init; }
+    public required string Username { get; init; }
+    public required string Password { get; init; }
+    public required string VirtualHost { get; init; }
+    public required string BoundedContext { get; init; }
 }

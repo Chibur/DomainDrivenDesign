@@ -29,6 +29,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{2A405055
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain.Messaging.IntegrationTests", "tests\Domain.Messaging.IntegrationTests\Domain.Messaging.IntegrationTests.csproj", "{27406277-BCC0-4CF8-BE5B-2E652879FF30}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "solution-items", "solution-items", "{A4ABBCFD-FD85-412D-9A09-E90484830B30}"
+	ProjectSection(SolutionItems) = preProject
+		nuget.config = nuget.config
+		Directory.Build.props = Directory.Build.props
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
