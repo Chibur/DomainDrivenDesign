@@ -1,6 +1,6 @@
 namespace Domain.Messaging.Abstractions;
 
-public interface IDomainEventPublisher
+public interface IDomainEventPublisher : IAsyncDisposable
 {
 	Task Connect(CancellationToken cancellationToken);
 

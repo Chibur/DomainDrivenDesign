@@ -11,7 +11,7 @@ using RabbitMQ.Client.Events;
 
 namespace Domain.Messaging.RabbitMq;
 
-internal sealed class DomainEventPublisher : IDomainEventPublisher, IAsyncDisposable
+internal sealed class DomainEventPublisher : IDomainEventPublisher
 {
     private readonly IRabbitMqConnectionProvider _connectionProvider;
     private readonly IRabbitMqConfiguration _configuration;
